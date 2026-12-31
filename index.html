@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>แน่จริงป่ะ TP หรือ SL</title>
+<meta name="description" content="เข้าไม้ตรงนี้ จะชน TP หรือโดน SL กราฟทองของจริง 20 ข้อ จบใน 2 นาที">
+<meta property="og:title" content="แน่จริงป่ะ TP หรือ SL">
+<meta property="og:description" content="กราฟทองของจริง 20 ข้อ ดูซิว่าโปรจริงหรือแค่ดวง">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://awinaway.github.io/naejing/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Press+Start+2P&display=swap">
+<style>
+/* Arcade cabinet: one night palette in both themes. Gold = target, red = stop, white = entry. */
+:root{--bg:#100c2a;--panel:#1b1546;--line:#3a2f7a;--ink:#fff;--dim:#b9b2ea;--up:#4be37a;--dn:#ff5a5a;--gold:#ffd23f;--pink:#ff5fae;--cyan:#4fdcff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:500 16px/1.4 "Chakra Petch","Noto Sans Thai",Thonburi,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.px{font-family:"Press Start 2P",monospace;font-weight:400}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{height:100%;min-height:560px;max-width:760px;margin:auto;display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px}
+header{display:flex;align-items:center;gap:10px}
+h1{margin:0;font-size:22px;line-height:1.1;font-weight:700;flex:1}
+#no{font-size:13px;color:var(--gold)}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.score div{background:var(--panel);padding:7px 10px;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--dim)}
+.score b{font-size:13px;color:var(--ink)}
+.ask{display:flex;gap:10px;align-items:center;min-height:52px}
+.ask p{margin:0;font-size:17px;line-height:1.3}
+.ask p small{display:block;font-size:15px;color:var(--dim)}.ask b{font-size:22px;line-height:1.15}
+#who{width:52px;height:44px;flex:none;image-rendering:pixelated}
+#who.hop{animation:hop .35s steps(3) 4}
+@keyframes hop{50%{transform:translateY(-8px)}}
+</style>
+<main>
+<header><h1>แน่จริงป่ะ</h1><span id="no" class="px"></span></header>
+<div class="score"><div>ถูก <b id="s0" class="px">0</b></div><div>ถูกติดกัน <b id="s1" class="px">0</b></div></div>
+<div class="ask"><canvas id="who" width="26" height="22" aria-hidden="true"></canvas><p id="ask">กำลังโหลดกราฟ<small>รอแป๊บเดียว</small></p></div>
+<style>
+.screen{flex:1;min-height:230px;background:#0a0720;border:3px solid var(--line);position:relative}
+#ch{position:absolute;inset:0;width:100%;height:100%}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tabs button{background:var(--panel);min-height:44px;color:var(--dim);font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--cyan);color:#0a0720;font-weight:700}
+.why{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.why button{flex:none;min-height:44px;padding:0 12px;background:none;border:2px solid var(--line);font-size:14px;color:var(--dim)}
+.why button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.go button{min-height:66px;font-size:28px;font-weight:700;color:#0a0720;box-shadow:inset 0 -7px 0 #0003}
+.go button:active{box-shadow:none;transform:translateY(2px)}
+#yes{background:var(--gold)}#nope{background:var(--pink)}#next{background:var(--cyan);grid-column:1/-1}
+.foot{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--dim);min-height:20px}
+.foot button{background:none;padding:0;text-decoration:underline;color:var(--dim);font-size:13px;min-height:24px}
+</style>
+<div class="screen"><canvas id="ch" role="img" aria-label="กราฟแท่งเทียน"></canvas></div>
+<div class="tabs" id="tabs"><button id="t-m5">5 นาที</button><button id="t-m15">15 นาที</button><button id="t-h1">1 ชม.</button><button id="t-h4">4 ชม.</button></div>
+<div class="go"><button id="yes">TP</button><button id="nope">SL</button><button id="next" hidden>ข้อต่อไป</button></div>
+<div class="foot"><span id="msg"></span><button id="mine" hidden>ดูคะแนน</button></div>
+<style>
+.full{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:12px 16px 20px}
+.full>div{max-width:460px;margin:auto;display:grid;gap:11px}
+.full h2{margin:0;font-size:36px;line-height:1.1;text-align:center}
+.full p{margin:0;font-size:17px;line-height:1.45}
+#demo{width:100%;height:136px;background:#0a0720;border:3px solid var(--line);display:block}
+.full ol{list-style:none;margin:0;padding:0;font-size:17px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.full li{background:var(--panel);padding:8px 10px;font-size:15px}.full li b{display:block;font-size:24px;line-height:1.2}.g{color:var(--gold)}.d{color:var(--dn)}
+.dare{font-size:20px!important;font-weight:700}
+label,legend{font-size:15px;color:var(--dim);padding:0}
+#nm{width:100%;min-height:48px;margin-top:4px;background:var(--panel);border:2px solid var(--line);color:var(--ink);font:inherit;font-size:18px;padding:0 12px}
+#nm:focus-visible{outline:3px solid var(--cyan)}
+fieldset{border:0;margin:0;padding:0}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+.lv button{min-height:48px;background:var(--panel);font-size:16px;color:var(--dim)}
+.lv button[aria-pressed=true]{background:var(--gold);color:#0a0720;font-weight:700}
+.main{background:var(--cyan);color:#0a0720;font-weight:700;font-size:21px;min-height:60px;box-shadow:inset 0 -7px 0 #0003}
+.alt{background:var(--panel);min-height:52px;font-size:18px}
+.note{font-size:14px!important;color:var(--dim)}
+#e-w{width:104px;height:88px;image-rendering:pixelated;margin:8px auto 0}
+#e-p{text-align:center;white-space:pre-line}
+.big{font-size:44px!important;color:var(--gold);text-align:center}
+.sq{font-size:24px!important;line-height:1.3!important;text-align:center;letter-spacing:2px;overflow-wrap:anywhere}
+</style>
+<section id="start" class="full"><div>
+<h2>แน่จริงป่ะ</h2>
+<canvas id="demo" role="img" aria-label="ตัวอย่างกราฟ ราคาวิ่งจากจุดเข้าไปชน TP"></canvas>
+<p class="dare">กราฟทองของจริง เข้าไม้ตรงเส้นขาว จะชน TP หรือโดน SL</p>
+<ol><li><b class="g">TP</b> ถึงเป้า ได้กำไร</li><li><b class="d">SL</b> โดนตัดขาดทุน</li></ol>
+<label>ชื่อเล่น ไม่ใส่ก็ได้<input id="nm" maxlength="16" autocomplete="off" placeholder="เช่น บอล"></label>
+<fieldset><legend>เคยเทรดไหม ไม่ตอบก็ได้</legend><div class="lv" id="lv"><button data-v="0">ไม่เคย</button><button data-v="1">เคยบ้าง</button><button data-v="2">เทรดประจำ</button></div></fieldset>
+<p class="note" id="hint">เกมนี้เก็บคำตอบ เวลาที่ใช้ ชื่อเล่น และคำตอบเรื่องเคยเทรด ไว้ทำสถิติ ไม่เก็บเบอร์หรืออีเมล เล่นสนุก ไม่ใช่คำแนะนำลงทุน</p>
+<button class="main" id="go">แน่จริง ลุย 20 ข้อ</button>
+</div></section>
+<section id="end" class="full" hidden><div>
+<canvas id="e-w" width="26" height="22" aria-hidden="true"></canvas>
+<p class="big px" id="e-s"></p><h2 id="e-t"></h2><p id="e-p"></p>
+<p class="sq" id="e-q" aria-hidden="true"></p>
+<button class="main" id="e-c">แชร์ไปท้าเพื่อน</button><button class="alt" id="e-go"></button>
+<p class="note" id="e-n"></p>
+</div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),C=getComputedStyle(document.documentElement),col=n=>C.getPropertyValue('--'+n).trim();
+const TF=['m5','m15','h1','h4'],LS='naejing-v1',RD=20,FORM='https://docs.google.com/forms/d/e/1FAIpQLScEPfaq130sBURBBhXfm6AsG2segXcCEleonPeO1zmmbLotcA/formResponse',FIELD='entry.1636315180',SITE='https://awinaway.github.io/naejing/';
+const BULL=['W...........W','WW.........WW','.WWBBBBBBBWW.','..BBBBBBBBB..','.BBBBBBBBBBB.','..BKBBBBBKB..','..BBBBBBBBB..','...BPPPPPB...','...PKPPPKP...','...PPPPPPP...','....PPPPP....'],
+BEAR=['.BB.......BB.','BBBB.BBB.BBBB','BBBBBBBBBBBBB','.BBBBBBBBBBB.','.BBKBBBBBKBB.','.BBBBBBBBBBB.','.BBBPPPPPBBB.','..BBPPKPPBB..','..BBPPPPPBB..','...BBPPPBB...','....BBBBB....'];
+let Q=[],P={done:{},seed:0,nm:'',lv:-1,id:'',visits:0,src:'',out:[]},cur=null,st=0,tf='h4',see=[],t0=0,shown=1,raf=0,seenEnd=0;
+try{P=Object.assign(P,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
+if(!P.seed)P.seed=1+Math.floor(Math.random()*1e9);
+if(!P.id)P.id=P.seed.toString(36)+Date.now().toString(36);
+P.visits++;P.src=P.src||(new URLSearchParams(location.search).get('s')||'').replace(/[^a-z0-9-]/gi,'').slice(0,12);
+// Every event is one row in the owner's form: queued on the phone first, sent, then taken off the queue. k makes double rows easy to drop.
+let busy=0;
+const local=()=>{try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}};
+function log(e,x){P.k=(P.k||0)+1;P.out.push({p:P.id,k:P.k,e,t:new Date().toISOString(),...x});local();flush()}
+async function flush(){if(busy||!P.out.length||!FORM.startsWith('https://'))return;busy=1;
+  try{while(P.out.length){const b=new URLSearchParams();b.set(FIELD,JSON.stringify(P.out[0]));await fetch(FORM,{method:'POST',mode:'no-cors',body:b,keepalive:true});P.out.shift();local()}}catch(e){}busy=0}
+addEventListener('online',flush);setInterval(flush,20000);
+
+function sprite(c,s){const x=c.getContext('2d'),m=s>0?BULL:BEAR,k=s>0?{W:'#fff',B:'#2fa85a',P:'#a8f0c0',K:'#100c2a'}:{B:'#c23b3b',P:'#ffc2b0',K:'#100c2a'};
+  x.clearRect(0,0,26,22);m.forEach((r,j)=>[...r].forEach((v,i)=>{if(k[v]){x.fillStyle=k[v];x.fillRect(i*2,j*2,2,2)}}))}
+
+function draw(){
+  const cv=$('ch'),W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(!cur||!W)return;
+  cv.width=W*r;cv.height=H*r;const x=cv.getContext('2d');x.scale(r,r);
+  let pre=st==2?cur.rb:cur[tf],post=st==2?cur.ra:[];
+  const small=W<520,keep=st==2?(small?24:40):tf=='m5'?(small?60:80):tf=='m15'?(small?54:70):tf=='h1'?(small?52:60):48;
+  pre=pre.slice(-keep*4);const np=pre.length/4,all=pre.concat(post),n=all.length/4,vis=np+Math.ceil(post.length/4*shown);
+  const R=62,T=14,B=14,w=W-R,step=w/(n+1),s=cur.s,lv={in:0,sl:-100*s,tp:200*s};
+  let lo=Math.min(0,-100*s,200*s),hi=Math.max(0,-100*s,200*s);for(let i=0;i<vis;i++){hi=Math.max(hi,all[i*4+1]);lo=Math.min(lo,all[i*4+2])}
+  const y=v=>T+(hi-v)/(hi-lo)*(H-T-B),bw=Math.max(1.5,step*.66);
+  x.fillStyle='#ffffff10';if(np<n||st<2)x.fillRect(np*step+step*.5,0,w-np*step,H);
+  const L=(v,c,t,d)=>{x.strokeStyle=c;x.lineWidth=1.5;x.setLineDash(d);x.beginPath();x.moveTo(0,y(v));x.lineTo(w,y(v));x.stroke();x.setLineDash([]);x.fillStyle=c;x.font='700 16px "Chakra Petch",Thonburi,sans-serif';x.textBaseline='middle';x.fillText(t,w+5,y(v))};
+  L(lv.tp,col('gold'),'TP',[]);L(lv.sl,col('dn'),'SL',[]);L(0,'#fff','เข้า',[5,4]);
+  for(let i=0;i<vis;i++){const [o,h,l,c]=all.slice(i*4,i*4+4),cx=(i+1)*step,k=c>=o?col('up'):col('dn');x.fillStyle=k;x.fillRect(cx-.6,y(h),1.2,Math.max(1,y(l)-y(h)));x.fillRect(cx-bw/2,y(Math.max(o,c)),bw,Math.max(1.5,Math.abs(y(o)-y(c))))}
+}
+function grow(ms){cancelAnimationFrame(raf);if(matchMedia('(prefers-reduced-motion:reduce)').matches){shown=1;draw();return}
+  const z=performance.now(),f=t=>{shown=Math.min(1,(t-z)/ms);draw();if(shown<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+
+const list=()=>Object.values(P.done),inRd=()=>{const a=list(),n=a.length-(st==2?1:0);return a.slice(n-n%RD)};
+const streak=()=>{let k=0;for(const v of list().reverse()){if(!v.ok)break;k++}return k};
+function score(){const a=inRd();$('s0').textContent=a.filter(v=>v.ok).length;$('s1').textContent=streak();
+  $('no').textContent=(a.length+(st==2?0:1))+'/'+RD;$('mine').hidden=list().length<RD}
+function say(t,s,c){const p=$('ask');p.textContent='';const b=document.createElement('b');b.textContent=t;b.style.color=c||'';p.append(b);const e=document.createElement('small');e.textContent=s;p.append(e)}
+const YES=['แม่น','อ่านขาด','ของจริง','เฉียบ'],NO=['โดนลาก','กราฟหลอกแล้ว','พอร์ตร้องไห้','เจ็บเลย'];
+function ui(){
+  for(const k of TF)$('t-'+k).setAttribute('aria-pressed',k==tf);
+  $('tabs').hidden=st==2;$('yes').hidden=$('nope').hidden=st==2;$('next').hidden=st!=2;
+  if(st==0)say((cur.s>0?'ซื้อ':'ขาย')+'ตรงเส้นขาว','จะชน TP หรือโดน SL ก่อน');
+  if(st==2){const d=P.done[cur.id],n=list().length,k=streak(),w=cur.h<48?cur.h.toFixed(0)+' ชั่วโมง':(cur.h/24).toFixed(0)+' วัน';
+    say(d.ok?(k>2?'ถูก '+k+' ข้อติด':YES[n%4]):NO[n%4],(cur.ran?'ชน TP ใน ':'โดน SL ใน ')+w,col(d.ok?'up':'dn'));$('who').className=d.ok?'hop':''}
+  score();
+}
+function open(){
+  const n=list().length;cur=Q.find(q=>!P.done[q.id]);
+  if(!cur||(n&&n%RD==0&&seenEnd!=n)){end();if(!cur)return}
+  st=0;see=[tf];t0=Date.now();shown=1;$('who').className='';sprite($('who'),cur.s);ui();draw();
+}
+function answer(v){
+  if(!cur||st)return;
+  const ms=Math.min(6e5,Date.now()-t0);P.done[cur.id]={id:cur.id,a:v,ok:v===!!cur.ran,ms};
+  log('a',{q:cur.id,n:list().length,a:+v,m:ms,see});
+  st=2;ui();shown=0;grow(1100);
+}
+function tail(k,n){let p=0,c=1;for(let i=0;i<=n;i++){if(i>=k)p+=c;c=c*(n-i)/(i+1)}return p/2**n}
+// Ranks for one round of twenty. Guessing gives about 10; 15 or more comes 2 times in 100.
+const RANK=[[17,'ไม่ใช่คนแล้ว','ไปอยู่กองทุนเถอะ'],[15,'คุณแม่งโหดสัส','แบบนี้ไม่ใช่แค่ดวงแล้วมั้ง'],[14,'โปรแล้วแหละ','อีกข้อเดียวจะโหดแล้ว'],[12,'มีของ แต่ยังไม่โปรพอ','เกือบแล้ว เอาอีกรอบ'],[9,'โยนเหรียญก็ได้เท่านี้','ที่ดูกราฟมาทั้งหมดนั้น เอ่อ'],[6,'ล้างพอร์ตเรียบร้อย','กลับไปฝึกมาใหม่'],[0,'ผิดเก่งขนาดนี้','ลองกดตรงข้ามกับที่คิดดูไหม']],rank=k=>RANK.find(v=>k>=v[0]);
+const lastRd=()=>{const a=list(),e=a.length-a.length%RD;return a.slice(e-RD,e)};
+function end(){
+  const a=list(),n=a.length,z=lastRd(),k=z.filter(v=>v.ok).length,full=n%RD==0,g=rank(k),p=tail(k,RD)*100,all=a.filter(v=>v.ok).length;
+  seenEnd=n;$('e-s').textContent=k+'/'+RD;$('e-t').textContent=g[1];
+  $('e-p').textContent=g[2]+'\n\nให้ 100 คนเดามั่ว จะได้เท่านี้หรือดีกว่า '+(p<1?'ไม่ถึง 1':Math.round(p))+' คน'+(n>RD?'\nเล่นมาทั้งหมด '+n+' ข้อ ถูก '+all:'');
+  sprite($('e-w'),k>=12?1:-1);$('e-q').textContent=z.map(v=>v.ok?'🟩':'🟥').join('');
+  $('e-n').textContent='';$('e-go').textContent=n<120?(full?'แก้มือ อีก 20 ข้อ':'กลับไปเล่นต่อ'):'ครบ 120 ข้อแล้ว';$('end').hidden=false;$('end').scrollTop=0;
+  if(full&&P.fin!=n){P.fin=n;log('r',{n,k,all})}
+}
+async function share(){const z=lastRd(),k=z.filter(v=>v.ok).length,n=list().length,u=SITE.startsWith('https://')?'\n'+SITE+'?s=share':'',t='แน่จริงป่ะ TP หรือ SL\nได้ '+k+'/'+RD+' "'+rank(k)[1]+'"\n'+z.map(v=>v.ok?'🟩':'🟥').join('').replace(/((?:🟩|🟥){10})(?=.)/gu,'$1\n')+'\nแน่จริงมาเล่น'+u;log('s',{n});
+  try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name=='AbortError')return}
+  try{await navigator.clipboard.writeText(t);$('e-n').textContent='ก๊อปข้อความแล้ว ไปวางใน LINE ได้เลย'}catch(e){$('e-n').textContent=t}}
+function order(q){let s=P.seed;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const y=mix(q.filter(v=>v.ran)),z=mix(q.filter(v=>!v.ran)),o=[];for(let i=0;i<y.length;i+=RD/2)o.push(...mix([...y.slice(i,i+RD/2),...z.slice(i,i+RD/2)]));return o}
+function demo(){const cv=$('demo'),W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(!W)return;cv.width=W*r;cv.height=H*r;const x=cv.getContext('2d');x.scale(r,r);
+  const V=[52,46,50,41,45,37,40,34,42,48,55,51,60,68,64,74,81,92],R=62,w=W-R,step=w/(V.length+.5),y=v=>H-10-v/100*(H-24);
+  for(const [v,c,t,d] of [[88,col('gold'),'TP',[]],[30,col('dn'),'SL',[]],[50,'#fff','เข้า',[5,4]]]){x.strokeStyle=x.fillStyle=c;x.lineWidth=1.5;x.setLineDash(d);x.beginPath();x.moveTo(0,y(v));x.lineTo(w,y(v));x.stroke();x.setLineDash([]);x.font='700 15px "Chakra Petch",Thonburi,sans-serif';x.textBaseline='middle';x.fillText(t,w+6,y(v))}
+  for(let i=1;i<V.length;i++){const o=V[i-1],c=V[i],X=i*step;x.fillStyle=c>=o?col('up'):col('dn');x.fillRect(X-.8,y(Math.max(o,c)+3),1.6,y(Math.min(o,c)-3)-y(Math.max(o,c)+3));x.fillRect(X-step*.33,y(Math.max(o,c)),step*.66,Math.max(2,Math.abs(y(o)-y(c))))}
+  const q=document.createElement('canvas');q.width=26;q.height=22;x.imageSmoothingEnabled=false;sprite(q,1);x.drawImage(q,8,y(88)+3,39,33);sprite(q,-1);x.drawImage(q,8,H-36,39,33)}
+function form(){for(const b of $('lv').children)b.setAttribute('aria-pressed',b.dataset.v==P.lv);$('nm').value=P.nm}
+$('lv').onclick=e=>{const v=e.target.dataset.v;if(v==null)return;P.lv=P.lv==v?-1:+v;local();for(const b of $('lv').children)b.setAttribute('aria-pressed',b.dataset.v==P.lv)};
+$('nm').oninput=e=>{P.nm=e.target.value.replace(/[\n().]/g,' ').trim();local()};
+$('go').onclick=()=>{if(!Q.length){$('go').textContent='กำลังโหลดกราฟ รอแป๊บเดียว';want=1;return}$('start').hidden=true;if(!P.on){P.on=1;log('b',{g:2,nm:P.nm,lv:P.lv})}open()};
+for(const k of TF)$('t-'+k).onclick=()=>{tf=k;if(!see.includes(k))see.push(k);ui();shown=1;draw()};
+$('yes').onclick=()=>answer(true);$('nope').onclick=()=>answer(false);$('next').onclick=open;$('e-c').onclick=share;$('mine').onclick=()=>end();$('e-go').onclick=()=>{$('end').hidden=true;draw()};
+let want=0;const ro=new ResizeObserver(()=>{draw();demo()});ro.observe($('ch'));ro.observe($('demo'));document.fonts?.ready.then(()=>{draw();demo()});
+async function boot(){
+  form();const n=list().length;log('v',{v:P.visits,src:P.src,n});if(n)$('go').textContent='เล่นต่อ ข้อ '+(n+1);
+  try{Q=order(await(await fetch('q.json')).json());seenEnd=n&&n%RD==0?n:0;if(want){want=0;$('go').onclick()}}catch(e){$('go').textContent='โหลดกราฟไม่ได้ ปิดแล้วเปิดใหม่'}
+}
+boot();
+}
+</script>
+</body>
+</html>
