@@ -83,7 +83,8 @@ fieldset{border:0;margin:0;padding:0}
 .main{background:var(--cyan);color:#0a0720;font-weight:700;font-size:21px;min-height:60px;box-shadow:inset 0 -7px 0 #0003}
 .alt{background:var(--panel);min-height:52px;font-size:18px}
 .note{font-size:14px!important;color:var(--dim)}
-#e-w{width:104px;height:88px;image-rendering:pixelated;margin:8px auto 0}
+#e-y button{padding:4px;line-height:1.2;font-size:15px}
+#e-w{width:78px;height:66px;image-rendering:pixelated;margin:8px auto 0}
 #e-p{text-align:center;white-space:pre-line}
 .big{font-size:44px!important;color:var(--gold);text-align:center}
 .sq{white-space:pre-line;font-size:24px!important;line-height:1.3!important;text-align:center;letter-spacing:2px;overflow-wrap:anywhere}
@@ -102,6 +103,7 @@ fieldset{border:0;margin:0;padding:0}
 <canvas id="e-w" width="26" height="22" aria-hidden="true"></canvas>
 <p class="big px" id="e-s"></p><h2 id="e-t"></h2><p id="e-p"></p>
 <p class="sq" id="e-q" aria-hidden="true"></p>
+<fieldset id="e-f"><legend id="e-l">รอบนี้ดูอะไรเป็นหลัก</legend><div class="lv" id="e-y"><button data-v="trend">เทรนด์</button><button data-v="level">แนวรับ-ต้าน</button><button data-v="candle">แท่งเทียน</button><button data-v="far">วิ่งไกลยัง</button><button data-v="feel">ฟีลล้วนๆ</button><button data-v="guess">เดา</button></div></fieldset>
 <button class="main" id="e-c">แชร์ไปท้าเพื่อน</button><button class="alt" id="e-go"></button>
 <p class="note" id="e-n"></p>
 </div></section>
@@ -180,9 +182,13 @@ function end(){
   seenEnd=n;$('e-s').textContent=k+'/'+RD;$('e-t').textContent=g[1];
   $('e-p').textContent=g[2]+'\nถูกติดกันสูงสุด '+runs(z).best+' ข้อ\n\nให้ 100 คนเดามั่ว จะได้เท่านี้หรือดีกว่า '+(p<1?'ไม่ถึง 1':Math.round(p))+' คน'+(n>RD?'\nเล่นมาทั้งหมด '+n+' ข้อ ถูก '+all:'');
   sprite($('e-w'),k>=12?1:-1);$('e-q').textContent=z.map((v,i)=>(v.ok?'🟩':'🟥')+(i==9?'\n':'')).join('');
-  $('e-n').textContent='';$('e-go').textContent=n<120?(full?'แก้มือ อีก 20 ข้อ':'กลับไปเล่นต่อ'):'ครบ 120 ข้อแล้ว';$('end').hidden=false;$('end').scrollTop=0;
+  $('e-n').textContent='';why();$('e-go').textContent=n<120?(full?'แก้มือ อีก 20 ข้อ':'กลับไปเล่นต่อ'):'ครบ 120 ข้อแล้ว';$('end').hidden=false;$('end').scrollTop=0;
   if(full&&P.fin!=n){P.fin=n;log('r',{n,k,all})}
 }
+// One question per finished round: what did the player go by? A second tap changes the answer; the last row counts.
+const rdNo=()=>list().length-list().length%RD;
+function why(){const w=(P.why||{})[rdNo()];for(const b of $('e-y').children)b.setAttribute('aria-pressed',b.dataset.v==w);$('e-l').textContent=w?'รอบนี้ดูอะไรเป็นหลัก เก็บแล้ว ขอบคุณ':'รอบนี้ดูอะไรเป็นหลัก'}
+$('e-y').onclick=e=>{const w=e.target.dataset.v,n=rdNo();if(!w)return;P.why=P.why||{};if(P.why[n]==w)return;P.why[n]=w;log('w',{n,w});why()};
 async function share(){const z=lastRd(),k=z.filter(v=>v.ok).length,n=list().length,u=SITE.startsWith('https://')?'\n'+SITE+'?s=share':'',t='แน่จริงป่ะ TP หรือ SL\nได้ '+k+'/'+RD+' "'+rank(k)[1]+'"\nถูกติดกันสูงสุด '+runs(z).best+' ข้อ\n'+z.map(v=>v.ok?'🟩':'🟥').join('').replace(/((?:🟩|🟥){10})(?=.)/gu,'$1\n')+'\nแน่จริงมาเล่น'+u;log('s',{n});
   try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name=='AbortError')return}
   try{await navigator.clipboard.writeText(t);$('e-n').textContent='ก๊อปข้อความแล้ว ไปวางใน LINE ได้เลย'}catch(e){$('e-n').textContent=t}}
